@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Una historia en imágenes, para Felipe. Hecha con amor por Sandra.">
+  <title>Para Felipe — Nuestra historia</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/memories.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+
+  <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+    <div class="welcome__stars" aria-hidden="true"></div>
+    <div class="welcome__content">
+      <p class="eyebrow">UNA HISTORIA · DOS PERSONAS · INFINITOS RECUERDOS</p>
+      <p class="welcome__to">Para Felipe,</p>
+      <h1 id="welcome-title">hay historias que merecen ser<br><em>recordadas una y otra vez...</em></h1>
+      <button class="button button--gold welcome__button" id="begin-button" type="button">
+        <span>Descubrir nuestra historia</span><span class="button__heart" aria-hidden="true">♡</span>
+      </button>
+      <p class="welcome__note">Una pequeña película hecha por Sandra, para ti.</p>
+    </div>
+    <span class="welcome__orbit welcome__orbit--one" aria-hidden="true"></span>
+    <span class="welcome__orbit welcome__orbit--two" aria-hidden="true"></span>
+  </section>
+
+  <header class="topbar" id="topbar" aria-label="Controles de la experiencia" hidden>
+    <a class="monogram" href="#chapter-1" aria-label="Volver al inicio de la historia"><span>S</span><i>+</i><span>F</span></a>
+    <div class="topbar__progress">
+      <div class="topbar__progress-copy"><span id="current-chapter-label">01 / 07</span><span id="progress-label">Nuestra historia</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Progreso de la historia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="progress-fill"></span>
+      </div>
+    </div>
+    <div class="topbar__actions">
+      <button class="icon-button" id="music-button" type="button" aria-label="Reproducir música" title="Reproducir música"><span id="music-icon" aria-hidden="true">♫</span></button>
+      <label class="volume-control" aria-label="Volumen de la música"><span aria-hidden="true">⌁</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="Volumen"></label>
+      <button class="icon-button fullscreen-button" id="fullscreen-button" type="button" aria-label="Activar pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+    </div>
+  </header>
+
+  <nav class="chapter-nav" id="chapter-nav" aria-label="Capítulos de la historia" hidden>
+    <ol id="chapter-links"></ol>
+  </nav>
+
+  <main id="story" hidden>
+    <section class="chapter chapter--opening" id="chapter-1" data-chapter="1" aria-labelledby="chapter-1-title">
+      <div class="chapter__inner opening-layout">
+        <div class="opening-copy">
+          <p class="eyebrow reveal">CAPÍTULO 01 <span>·</span> EL PRINCIPIO</p>
+          <h2 id="chapter-1-title" class="chapter-title reveal">Todo empezó<br><em>aquí.</em></h2>
+          <p class="chapter-intro reveal">Hay recuerdos que no necesitan explicación. Basta mirarlos para volver a sentir que todo lo importante empieza en lo sencillo: estar juntos.</p>
+          <span class="handwritten reveal">Y esto es solo el comienzo <span aria-hidden="true">↘</span></span>
+        </div>
+        <div class="polaroid-pair memory-grid" data-memory-chapter="beginning" aria-live="polite"></div>
+        <span class="chapter-index" aria-hidden="true">01</span>
+      </div>
+      <a class="scroll-cue" href="#chapter-2"><span>Seguir la historia</span><i aria-hidden="true">↓</i></a>
+    </section>
+
+    <section class="chapter chapter--adventures" id="chapter-2" data-chapter="2" aria-labelledby="chapter-2-title">
+      <div class="chapter__inner">
+        <div class="section-heading reveal">
+          <p class="eyebrow">CAPÍTULO 02 <span>·</span> EL MUNDO AHÍ FUERA</p>
+          <h2 id="chapter-2-title" class="chapter-title">Nuestras <em>aventuras.</em></h2>
+          <p class="chapter-intro">Nuevos paisajes, caminos compartidos y ese pequeño lujo de que cualquier lugar sea casa si estamos juntos.</p>
+        </div>
+        <div class="adventure-grid memory-grid" data-memory-chapter="adventures"></div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--playful" id="chapter-3" data-chapter="3" aria-labelledby="chapter-3-title">
+      <div class="chapter__inner">
+        <div class="section-heading reveal">
+          <p class="eyebrow">CAPÍTULO 03 <span>·</span> SIN TOMARNOS DEMASIADO EN SERIO</p>
+          <h2 id="chapter-3-title" class="chapter-title">Nuestra versión<br><em>más divertida.</em></h2>
+          <p class="chapter-intro">La prueba de que juntos también somos nuestro plan favorito para hacer el tonto.</p>
+        </div>
+        <div class="playful-grid memory-grid" data-memory-chapter="fun"></div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--heart" id="chapter-4" data-chapter="4" aria-labelledby="chapter-4-title">
+      <div class="chapter__inner heart-layout">
+        <div class="heart-copy">
+          <p class="eyebrow reveal">CAPÍTULO 04 <span>·</span> LO QUE GUARDAMOS</p>
+          <h2 id="chapter-4-title" class="chapter-title reveal">Momentos que<br><em>no se olvidan.</em></h2>
+          <p class="chapter-intro reveal">Si pudiera guardar una sensación para siempre, sería la calma de saber que te tengo a mi lado.</p>
+          <blockquote class="love-note reveal">“Contigo, hasta lo cotidiano<br>se vuelve extraordinario.”</blockquote>
+          <div class="voice-note reveal" id="voice-note"></div>
+        </div>
+        <div class="heart-gallery memory-grid" data-memory-chapter="heart"></div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--universe" id="chapter-5" data-chapter="5" aria-labelledby="chapter-5-title">
+      <div class="chapter__inner universe-layout">
+        <div class="section-heading section-heading--center reveal">
+          <p class="eyebrow">CAPÍTULO 05 <span>·</span> NUESTRO CIELO</p>
+          <h2 id="chapter-5-title" class="chapter-title">Nuestro pequeño<br><em>universo.</em></h2>
+          <p class="chapter-intro">Cada estrella guarda un instante. Toca una y vuelve a él.</p>
+        </div>
+        <div class="sky" id="memory-sky" aria-label="Cielo interactivo de recuerdos">
+          <div class="sky__glow" aria-hidden="true"></div>
+          <div class="sky__stars" id="sky-stars"></div>
+          <span class="sky__constellation" aria-hidden="true"></span>
+        </div>
+        <p class="sky-hint">ELIGE UNA ESTRELLA <span aria-hidden="true">✦</span></p>
+      </div>
+    </section>
+
+    <section class="chapter chapter--future" id="chapter-6" data-chapter="6" aria-labelledby="chapter-6-title">
+      <div class="chapter__inner future-layout">
+        <div class="section-heading reveal">
+          <p class="eyebrow">CAPÍTULO 06 <span>·</span> TODAVÍA QUEDA TANTO</p>
+          <h2 id="chapter-6-title" class="chapter-title">Todo lo que nos queda<br><em>por vivir.</em></h2>
+          <p class="chapter-intro">Lo mejor de tener recuerdos bonitos es que nos recuerdan todo lo que aún podemos imaginar.</p>
+        </div>
+        <div class="dream-cards" id="dream-cards"></div>
+        <button class="button button--gold finale-trigger" id="finale-button" type="button">
+          <span>Y ahora, una última sorpresa</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="chapter chapter--finale" id="chapter-7" data-chapter="7" aria-labelledby="chapter-7-title" hidden>
+      <div class="finale__intro" id="finale-intro">
+        <p class="eyebrow">CAPÍTULO 07 <span>·</span> PARA TI</p>
+        <h2 id="chapter-7-title">Y si algo tengo claro, es que lo mejor de nuestra historia<br><em>todavía está por escribir...</em></h2>
+        <button class="gift-box" id="gift-button" type="button" aria-label="Abrir el regalo de cumpleaños">
+          <span class="gift-box__lid" aria-hidden="true"></span><span class="gift-box__body" aria-hidden="true"></span><span class="gift-box__ribbon" aria-hidden="true"></span>
+          <span class="gift-box__hint">Toca para abrir</span>
+        </button>
+      </div>
+      <div class="finale__reveal" id="finale-reveal" hidden>
+        <div class="letter-card">
+          <p class="eyebrow">DE SANDRA, PARA FELIPE</p>
+          <h2 class="letter-card__title">Mi vida,</h2>
+          <p class="letter-card__body" id="birthday-letter"></p>
+          <p class="letter-card__signoff">Con todo mi amor,<br><em>Sandra</em></p>
+        </div>
+        <div class="finale__media memory-grid" data-memory-chapter="finale"></div>
+        <p class="finale__birthday" id="birthday-headline"></p>
+        <p class="finale__closing" id="birthday-closing"></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="chapter-controls" id="chapter-controls" hidden>
+    <button class="text-button" id="previous-button" type="button"><span aria-hidden="true">←</span> Anterior</button>
+    <span class="chapter-controls__current" id="chapter-controls-label">01 / 07</span>
+    <button class="text-button" id="next-button" type="button">Siguiente <span aria-hidden="true">→</span></button>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Recuerdo ampliado" hidden>
+    <button class="lightbox__close" id="lightbox-close" type="button" aria-label="Cerrar">×</button>
+    <button class="lightbox__arrow lightbox__arrow--prev" id="lightbox-prev" type="button" aria-label="Foto anterior">‹</button>
+    <figure class="lightbox__figure">
+      <div class="lightbox__media" id="lightbox-media"></div>
+      <figcaption class="lightbox__caption" id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox__arrow lightbox__arrow--next" id="lightbox-next" type="button" aria-label="Foto siguiente">›</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
