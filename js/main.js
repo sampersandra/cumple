@@ -1,13 +1,12 @@
 const { CONFIG, MEMORIES } = window;
 
 const chapters = [
-  { id: 1, title: "Todo empezó aquí", anchor: "chapter-1" },
-  { id: 2, title: "Nuestras aventuras", anchor: "chapter-2" },
-  { id: 3, title: "Nuestros momentos más divertidos", anchor: "chapter-3" },
-  { id: 4, title: "Momentos que no se olvidan", anchor: "chapter-4" },
+  { id: 1, title: "2023 · Cuando empezó todo", anchor: "chapter-1" },
+  { id: 2, title: "2024 · Tu graduación", anchor: "chapter-2" },
+  { id: 3, title: "2025 · Nuevas aficiones", anchor: "chapter-3" },
+  { id: 4, title: "2026 · Más aventuras", anchor: "chapter-4" },
   { id: 5, title: "Nuestro pequeño universo", anchor: "chapter-5" },
-  { id: 6, title: "Todo lo que nos queda por vivir", anchor: "chapter-6" },
-  { id: 7, title: "El regalo final", anchor: "chapter-7" }
+  { id: 6, title: "Todo lo que nos queda por vivir", anchor: "chapter-6" }
 ];
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -16,12 +15,21 @@ const dateFormatter = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let activeChapter = 0;
-let finaleUnlocked = false;
+let collageRevealStarted = false;
 let lightboxItems = [];
 let lightboxIndex = 0;
 let toastTimer;
-let musicAudio = null;
-let musicAvailable = false;
+let completedChests = 0;
+let activeChest = null;
+let selectedAnswer = null;
+let chestFailures = 0;
+
+const CHESTS = [
+  { question: "¿Cuál fue nuestro primer viaje?", answers: ["Andorra.", "Valencia.", "Toledo."], correct: 2 },
+  { question: "¿Dónde fuimos en nuestra primera cita?", answers: ["Al 100mon.", "Al Te Oriental.", "Al McDonald's."], correct: 0 },
+  { question: "¿Cuántos meses llevamos juntos?", answers: ["55 meses.", "40 meses.", "46 meses."], correct: 2 },
+  { question: "¿Cuándo empezamos a salir?", answers: ["03 de febrero de 2024.", "03 de febrero de 2022.", "03 de febrero de 2023."], correct: 2 }
+];
 
 function safeDate(date) {
   if (!date) return "";
@@ -34,7 +42,6 @@ function getMemoryType(memory) {
   const extensionTypes = {
     jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image", avif: "image",
     mp4: "video", mov: "video", webm: "video", m4v: "video",
-    mp3: "audio", m4a: "audio", wav: "audio", aac: "audio", ogg: "audio"
   };
   return extensionTypes[extension] || memory.type || "";
 }
@@ -61,7 +68,8 @@ function createMemoryCard(memory, index, chapter) {
   const card = document.createElement("article");
   const type = getMemoryType(memory);
   card.className = `memory-card memory-card--${type} memory-card--${index % 4}`;
-  if (chapter === "beginning") card.classList.add("memory-card--polaroid");
+  if (chapter === "year2023") card.classList.add("memory-card--polaroid");
+  if (chapter === "collage") card.classList.add("memory-card--scattered");
   card.dataset.memoryId = String(MEMORIES.indexOf(memory));
   const details = `<div class="memory-card__caption"><h3>${escapeHTML(memory.title || "Un recuerdo")}</h3>${memory.date ? `<time datetime="${escapeHTML(memory.date)}">${escapeHTML(safeDate(memory.date))}</time>` : ""}${memory.description ? `<p>${escapeHTML(memory.description)}</p>` : ""}${memory.note ? `<p class="memory-card__note">${escapeHTML(memory.note)}</p>` : ""}</div>`;
 
@@ -77,9 +85,6 @@ function createMemoryCard(memory, index, chapter) {
       video.replaceWith(createPlaceholderNode("Vídeo no disponible"));
     }, { once: true });
     card.append(video);
-  } else if (type === "audio") {
-    card.classList.add("memory-card--audio");
-    card.append(createCustomAudio(memory));
   } else if (type === "image") {
     const button = document.createElement("button");
     button.className = "memory-card__image-button";
@@ -100,14 +105,14 @@ function createMemoryCard(memory, index, chapter) {
     card.append(createPlaceholderNode("Formato de recuerdo no reconocido"));
   }
 
-  if (type === "video" || type === "audio") {
+  if (type === "video") {
     const wrapper = document.createElement("div");
     wrapper.className = "memory-card__media-wrap";
     const media = card.firstElementChild;
     if (media) wrapper.append(media);
     card.prepend(wrapper);
   }
-  card.insertAdjacentHTML("beforeend", details);
+  if (chapter !== "collage") card.insertAdjacentHTML("beforeend", details);
   return card;
 }
 
@@ -116,59 +121,6 @@ function createPlaceholderNode(label) {
   container.className = "media-placeholder";
   container.innerHTML = `<span class="media-placeholder__mark" aria-hidden="true">✦</span><span>${escapeHTML(label)}</span>`;
   return container;
-}
-
-function createCustomAudio(memory) {
-  const player = document.createElement("div");
-  player.className = "audio-player";
-  player.innerHTML = `
-    <audio preload="none"></audio>
-    <button type="button" class="audio-player__toggle" aria-label="Reproducir audio">▶</button>
-    <div class="audio-player__content"><strong>${escapeHTML(memory.title || "Mensaje de voz")}</strong><span class="audio-player__status">Mensaje de voz</span><input type="range" min="0" max="100" value="0" aria-label="Progreso del audio"></div>
-    <span class="audio-player__duration">0:00</span>`;
-  const audio = $("audio", player);
-  const toggle = $(".audio-player__toggle", player);
-  const range = $('input[type="range"]', player);
-  const status = $(".audio-player__status", player);
-  audio.src = memory.src;
-  audio.addEventListener("loadedmetadata", () => {
-    $(".audio-player__duration", player).textContent = formatTime(audio.duration);
-  });
-  audio.addEventListener("timeupdate", () => {
-    if (Number.isFinite(audio.duration) && audio.duration > 0) range.value = String((audio.currentTime / audio.duration) * 100);
-  });
-  audio.addEventListener("ended", () => { toggle.textContent = "▶"; status.textContent = "Mensaje de voz"; });
-  audio.addEventListener("error", () => {
-    status.textContent = "Audio no disponible";
-    toggle.disabled = true;
-    range.disabled = true;
-  }, { once: true });
-  toggle.addEventListener("click", async () => {
-    if (audio.paused) {
-      try {
-        await audio.play();
-        toggle.textContent = "Ⅱ";
-        status.textContent = "Reproduciendo";
-      } catch {
-        status.textContent = "No se pudo reproducir";
-      }
-    } else {
-      audio.pause();
-      toggle.textContent = "▶";
-      status.textContent = "En pausa";
-    }
-  });
-  range.addEventListener("input", () => {
-    if (Number.isFinite(audio.duration)) audio.currentTime = (Number(range.value) / 100) * audio.duration;
-  });
-  return player;
-}
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) return "0:00";
-  const minutes = Math.floor(seconds / 60);
-  const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
-  return `${minutes}:${remainder}`;
 }
 
 function renderMemories() {
@@ -180,15 +132,6 @@ function renderMemories() {
       container.innerHTML = mediaPlaceholder("Aquí puedes añadir otro recuerdo cuando quieras.");
     }
   });
-
-  const voice = $("#voice-note");
-  const voiceMemory = MEMORIES.find((memory) => getMemoryType(memory) === "audio" && memory.chapter === "heart");
-  if (voiceMemory) {
-    voice.replaceChildren(createCustomAudio(voiceMemory));
-  } else {
-    voice.innerHTML = `<span class="voice-note__icon" aria-hidden="true">♫</span><span><strong>Un mensaje solo para ti</strong><small>Cuando quieras, puedes añadir aquí mi voz.</small></span><span class="voice-note__arrow" aria-hidden="true">↗</span>`;
-    voice.classList.add("voice-note--placeholder");
-  }
 
   renderStars();
 }
@@ -205,7 +148,9 @@ function renderStars() {
     star.style.setProperty("--star-delay", `${index * 110}ms`);
     star.setAttribute("aria-label", `${memory.title}${memory.date ? `, ${safeDate(memory.date)}` : ""}`);
     star.innerHTML = `<span aria-hidden="true">✦</span><span class="sky-star__label">${escapeHTML(memory.date ? safeDate(memory.date) : memory.title)}</span>`;
-    star.addEventListener("click", () => openLightbox(memory));
+    star.addEventListener("click", () => {
+      openLightbox(memory);
+    });
     return star;
   }));
 }
@@ -215,7 +160,16 @@ function renderDreams() {
     const card = document.createElement("article");
     card.className = "dream-card reveal";
     card.style.setProperty("--card-delay", `${index * 110}ms`);
-    card.innerHTML = `<span class="dream-card__number">${escapeHTML(dream.icon)}</span><h3>${escapeHTML(dream.title)}</h3><p>${escapeHTML(dream.note)}</p><span class="dream-card__spark" aria-hidden="true">✦</span>`;
+    if (index === 0) {
+      card.classList.add("dream-card--flip");
+      card.innerHTML = `<button class="dream-card__flipper" type="button" aria-expanded="false"><span class="dream-card__inner"><span class="dream-card__face dream-card__face--front"><span class="dream-card__number">${escapeHTML(dream.icon)}</span><strong>${escapeHTML(dream.title)}</strong><span>${escapeHTML(dream.note)}</span><span class="dream-card__hint">Toca para descubrir</span></span><span class="dream-card__face dream-card__face--back"><strong>La próxima aventura</strong><span>${(dream.places || []).map((place) => `<span class="dream-card__place">${escapeHTML(place)}</span>`).join("")}</span><span class="dream-card__hint">Toca para volver</span></span></span></button>`;
+      $(".dream-card__flipper", card).addEventListener("click", (event) => {
+        const flipped = card.classList.toggle("is-flipped");
+        event.currentTarget.setAttribute("aria-expanded", String(flipped));
+      });
+    } else {
+      card.innerHTML = `<span class="dream-card__number">${escapeHTML(dream.icon)}</span><h3>${escapeHTML(dream.title)}</h3><p>${escapeHTML(dream.note)}</p><span class="dream-card__spark" aria-hidden="true">✦</span>`;
+    }
     return card;
   }));
 }
@@ -237,8 +191,7 @@ function startExperience() {
 
 function buildChapterNav() {
   const links = $("#chapter-links");
-  const visibleChapters = finaleUnlocked ? chapters : chapters.slice(0, 6);
-  links.replaceChildren(...visibleChapters.map((chapter, index) => {
+  links.replaceChildren(...chapters.map((chapter, index) => {
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.href = `#${chapter.anchor}`;
@@ -257,7 +210,7 @@ function buildChapterNav() {
 }
 
 function goToChapter(index, smooth = true) {
-  const maxIndex = finaleUnlocked ? 6 : 5;
+  const maxIndex = chapters.length - 1;
   const targetIndex = Math.max(0, Math.min(index, maxIndex));
   const target = document.getElementById(chapters[targetIndex].anchor);
   if (!target) return;
@@ -269,16 +222,16 @@ function setActiveChapter(index) {
   activeChapter = index;
   const chapter = chapters[index];
   if (!chapter) return;
-  $("#current-chapter-label").textContent = `${String(chapter.id).padStart(2, "0")} / 07`;
+  const chapterCount = String(chapters.length).padStart(2, "0");
+  $("#current-chapter-label").textContent = `${String(chapter.id).padStart(2, "0")} / ${chapterCount}`;
   $("#progress-label").textContent = chapter.title;
-  $("#chapter-controls-label").textContent = `${String(chapter.id).padStart(2, "0")} / 07`;
-  const progress = finaleUnlocked ? (index / 6) * 100 : (index / 5) * 100;
+  $("#chapter-controls-label").textContent = `${String(chapter.id).padStart(2, "0")} / ${chapterCount}`;
+  const progress = (index / (chapters.length - 1)) * 100;
   $("#progress-fill").style.width = `${progress}%`;
   $(".progress-track").setAttribute("aria-valuenow", String(Math.round(progress)));
   updateNavigation();
   $("#previous-button").disabled = index === 0;
-  $("#next-button").disabled = index >= (finaleUnlocked ? 6 : 5);
-  if (index === 6) $("#progress-fill").style.width = "100%";
+  $("#next-button").disabled = index >= chapters.length - 1;
 }
 
 function updateNavigation() {
@@ -298,7 +251,7 @@ function setupChapterObserver() {
       setActiveChapter(index);
     }
   }, { threshold: [0.25, 0.5, 0.75] });
-  $$(".chapter").forEach((chapter) => observer.observe(chapter));
+  $$("#story .chapter[data-chapter]").forEach((chapter) => observer.observe(chapter));
 
   const revealObserver = new IntersectionObserver((entries, currentObserver) => {
     entries.forEach((entry) => {
@@ -309,13 +262,50 @@ function setupChapterObserver() {
     });
   }, { threshold: 0.12 });
   $$(".reveal").forEach((element) => revealObserver.observe(element));
+  setupCollageReveal();
 }
 
-function unlockFinale() {
-  finaleUnlocked = true;
-  $("#chapter-7").hidden = false;
-  buildChapterNav();
-  goToChapter(6);
+function setupCollageReveal() {
+  if (collageRevealStarted) return;
+  collageRevealStarted = true;
+  const collage = $("#pre-chest-memories .editorial-collage");
+  const cards = [...collage.children];
+  let index = 0;
+
+  const revealNext = () => {
+    const card = cards[index];
+    if (!card) return;
+    const image = $("img", card);
+    if (!image) {
+      card.remove();
+      index += 1;
+      revealNext();
+      return;
+    }
+
+    const revealLoadedImage = (loaded) => {
+      if (loaded) card.classList.add("is-visible");
+      else card.remove();
+      index += 1;
+      if (index < cards.length) window.setTimeout(revealNext, 2000);
+    };
+
+    if (image.complete) {
+      revealLoadedImage(image.naturalWidth > 0);
+      return;
+    }
+
+    image.addEventListener("load", () => revealLoadedImage(image.naturalWidth > 0), { once: true });
+    image.addEventListener("error", () => revealLoadedImage(false), { once: true });
+    image.loading = "eager";
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    revealNext();
+  }, { threshold: 0.1 });
+  observer.observe(collage);
 }
 
 function openLightbox(memory) {
@@ -355,47 +345,154 @@ function moveLightbox(direction) {
   updateLightbox();
 }
 
-function setupMusic() {
-  const button = $("#music-button");
-  const volume = $("#music-volume");
-  if (CONFIG.music.src.trim()) {
-    musicAudio = new Audio(CONFIG.music.src);
-    musicAudio.loop = true;
-    musicAudio.volume = Number(volume.value);
-    musicAudio.preload = "none";
-    musicAudio.addEventListener("canplay", () => { musicAvailable = true; });
-    musicAudio.addEventListener("error", () => {
-      musicAvailable = false;
-      button.classList.remove("is-playing");
-      $("#music-icon").textContent = "♫";
-      showToast("No se encontró la pista. Revisa la ruta en js/memories.js.");
+function openChestModal(index) {
+  if (index > completedChests) return;
+  activeChest = index;
+  selectedAnswer = null;
+  chestFailures = 0;
+  const chest = CHESTS[index];
+  $("#chest-modal-kicker").textContent = `COFRE ${index + 1}`;
+  $("#chest-question").textContent = chest.question;
+  $("#answer-message").textContent = "";
+  $("#check-answer").disabled = true;
+  $("#answer-list").replaceChildren(...chest.answers.map((answer, answerIndex) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "answer-card";
+    button.dataset.answer = String(answerIndex);
+    button.innerHTML = `<span>${String.fromCharCode(65 + answerIndex)}</span><strong>${escapeHTML(answer)}</strong>`;
+    button.addEventListener("click", () => {
+      selectedAnswer = answerIndex;
+      $$(".answer-card").forEach((card) => card.classList.remove("is-selected"));
+      button.classList.add("is-selected");
+      $("#check-answer").disabled = false;
     });
-    button.addEventListener("click", async () => {
-      if (!musicAudio) return;
-      if (musicAudio.paused) {
-        try {
-          await musicAudio.play();
-          button.classList.add("is-playing");
-          button.setAttribute("aria-label", "Pausar música");
-          button.title = `Pausar ${CONFIG.music.label}`;
-          $("#music-icon").textContent = "Ⅱ";
-        } catch {
-          showToast("No se pudo reproducir la música. Comprueba el formato del archivo.");
-        }
-      } else {
-        musicAudio.pause();
-        button.classList.remove("is-playing");
-        button.setAttribute("aria-label", "Reproducir música");
-        button.title = `Reproducir ${CONFIG.music.label}`;
-        $("#music-icon").textContent = "♫";
-      }
-    });
+    return button;
+  }));
+  $("#chest-modal").hidden = false;
+  document.body.classList.add("modal-open");
+  $("#check-answer").focus();
+}
+
+function closeChestModal() {
+  $("#chest-modal").hidden = true;
+  document.body.classList.remove("modal-open");
+  activeChest = null;
+  selectedAnswer = null;
+}
+
+function checkChestAnswer() {
+  if (activeChest === null || selectedAnswer === null) return;
+  const chest = CHESTS[activeChest];
+  if (selectedAnswer === chest.correct) {
+    const completedIndex = activeChest;
+    closeChestModal();
+    if (completedIndex === 0) {
+      $("#chest-success").textContent = "";
+      $("#chest-success").hidden = true;
+      const firstChest = $(".treasure-chest[data-chest='0']");
+      firstChest.classList.remove("is-unlocked");
+      firstChest.classList.add("is-open");
+      firstChest.disabled = true;
+      firstChest.setAttribute("aria-label", "Cofre 1 abierto");
+      $("#chest-letter-body").textContent = CONFIG.texts.birthdayLetter;
+      $("#chest-letter-reveal").hidden = false;
+      $("#chest-letter-reveal").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+      $("#letter-continue").focus({ preventScroll: true });
+      return;
+    }
+    $("#chest-success").innerHTML = `<span>Abre la caja y...</span><strong>¡FELICIDADES, PUEDES ABRIR TU REGALO!</strong>`;
+    $("#chest-success").hidden = false;
+    completeChest(completedIndex);
+    $("#chest-success").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
   } else {
-    button.addEventListener("click", () => showToast("Añade una pista en CONFIG.music.src, dentro de js/memories.js."));
-    button.title = "Añade tu música en js/memories.js";
+    chestFailures += 1;
+    $("#answer-message").textContent = chestFailures === 1
+      ? "Mmmm... Felipe, creo que tienes que repasar un poquito nuestra historia. 😂 ¡Prueba otra vez!"
+      : "¡Venga, que tú puedes! No me digas que se te han olvidado nuestros mejores momentos.";
   }
-  volume.addEventListener("input", () => {
-    if (musicAudio) musicAudio.volume = Number(volume.value);
+}
+
+function completeChest(index) {
+  if (index !== completedChests) return;
+  completedChests += 1;
+  const chestButtons = $$(".treasure-chest");
+  chestButtons[index].classList.remove("is-unlocked");
+  chestButtons[index].classList.add("is-open");
+  chestButtons[index].disabled = true;
+  chestButtons[index].setAttribute("aria-label", `Cofre ${index + 1} abierto`);
+  if (completedChests < CHESTS.length) {
+    chestButtons[completedChests].disabled = false;
+    chestButtons[completedChests].classList.add("is-unlocked");
+    chestButtons[completedChests].setAttribute("aria-label", `Cofre ${completedChests + 1} cerrado`);
+  }
+  $("#chests-progress-label").textContent = `${completedChests}/${CHESTS.length} REGALOS DESBLOQUEADOS`;
+  $("#chests-progress-fill").style.width = `${(completedChests / CHESTS.length) * 100}%`;
+  if (completedChests === CHESTS.length) showFinalChestMessage();
+  else $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+function showFinalChestMessage() {
+  $$(".treasure-chest").forEach((chest) => chest.classList.add("is-open"));
+  $("#chests-progress-label").textContent = `${CHESTS.length}/${CHESTS.length} REGALOS DESBLOQUEADOS`;
+  $("#chests-progress-fill").style.width = "100%";
+  const panel = document.createElement("div");
+  panel.className = "chests-final";
+  panel.innerHTML = `<h2>¡HAS CONSEGUIDO LOS CUATRO COFRES!</h2><p>Pero el mejor de todos es que todavía nos quedan muchísimas cosas por vivir juntos.</p><strong>Feliz cumpleaños, Felipe.</strong><p>Con todo mi amor, Sandra. ❤️</p><button class="button button--outline" id="return-to-memories" type="button"><span>Volver a los recuerdos</span><span aria-hidden="true">↑</span></button>`;
+  $("#chests").append(panel);
+}
+
+function showPreChestMemories() {
+  $("#pre-chest-memories").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  $("#pre-chest-memories-title").focus({ preventScroll: true });
+}
+
+function showChests() {
+  $("#chapter-controls").hidden = true;
+  $("#topbar").hidden = true;
+  $("#chapter-nav").hidden = true;
+  $("#story").hidden = true;
+  $("#chests").hidden = false;
+  $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+function restoreStory() {
+  $("#chests").hidden = true;
+  $("#story").hidden = false;
+  $("#topbar").hidden = false;
+  $("#chapter-nav").hidden = false;
+  $("#chapter-controls").hidden = false;
+}
+
+function returnToStory() {
+  restoreStory();
+  goToChapter(chapters.length - 1, false);
+}
+
+function returnToMemories() {
+  restoreStory();
+  showPreChestMemories();
+}
+
+function setupChests() {
+  $$(".treasure-chest").forEach((button) => button.addEventListener("click", () => {
+    const index = Number(button.dataset.chest);
+    openChestModal(index);
+  }));
+  $("#check-answer").addEventListener("click", checkChestAnswer);
+  $("#chest-modal-close").addEventListener("click", closeChestModal);
+  $("#chests-back-button").addEventListener("click", returnToStory);
+  $("#letter-continue").addEventListener("click", () => {
+    $("#chest-letter-reveal").hidden = true;
+    completeChest(0);
+  });
+  $("#chests").addEventListener("click", (event) => {
+    if (event.target.closest("#return-to-memories")) returnToMemories();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (!$("#chest-modal").hidden) closeChestModal();
+    }
   });
 }
 
@@ -403,16 +500,7 @@ function setupControls() {
   $("#begin-button").addEventListener("click", startExperience);
   $("#previous-button").addEventListener("click", () => goToChapter(activeChapter - 1));
   $("#next-button").addEventListener("click", () => goToChapter(activeChapter + 1));
-  $("#finale-button").addEventListener("click", unlockFinale);
-  $("#gift-button").addEventListener("click", () => {
-    $("#finale-intro").classList.add("finale__intro--opened");
-    $("#finale-reveal").hidden = false;
-    $("#birthday-letter").textContent = CONFIG.texts.birthdayLetter;
-    $("#birthday-headline").textContent = CONFIG.texts.birthdayHeadline;
-    $("#birthday-closing").textContent = CONFIG.texts.birthdayClosing;
-    $("#gift-button").disabled = true;
-    $("#finale-reveal").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
-  });
+  $("#go-to-chests-button").addEventListener("click", showChests);
   $("#fullscreen-button").addEventListener("click", async () => {
     try {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
@@ -438,9 +526,8 @@ function setupControls() {
 function init() {
   renderMemories();
   renderDreams();
-  setupMusic();
   setupControls();
-  $("#chapter-7").hidden = true;
+  setupChests();
 }
 
 init();
