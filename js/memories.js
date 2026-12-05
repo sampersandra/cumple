@@ -19,11 +19,11 @@ window.MEMORIES = [
   },
   {
     chapter: "year2023", title: "15 de abril de 2023 · Aventura en las alturas", description: "Hay quien ve unas vistas espectaculares y hay quien está calculando cómo bajar de allí cuanto antes. Tú y tus vértigos, yo intentando convencerte de que todo estaba controlado… Menos mal que nos hemos acostumbrado a hacer equipo incluso cuando el suelo parece estar demasiado lejos.", date: "2023-04-15",
-    type: "video", src: "media/videos/IMG_2307.MOV", star: { x: 37, y: 66 }
+    type: "video", src: "media/videos/IMG_2307.MOV", poster: "media/posters/IMG_2307.jpg", star: { x: 37, y: 66 }
   },
   {
     chapter: "year2023", title: "5 de agosto de 2023 · Felipe haciendo el payaso", description: "No sé en qué momento decidiste que hacer el ridículo por la calle era un planazo, pero la verdad es que te salía bastante natural. Yo me quedé con el vídeo y con la duda de si te daba vergüenza o si estabas esperando los aplausos.", date: "2023-08-05",
-    type: "video", src: "media/videos/IMG_5309.MOV", star: { x: 67, y: 24 }
+    type: "video", src: "media/videos/IMG_5309.MOV", poster: "media/posters/IMG_5309.jpg", star: { x: 67, y: 24 }
   },
   {
     chapter: "year2024", title: "3 de junio de 2024 · Tu graduación", description: "Uno de esos días en los que sobran las palabras y se nota el orgullo a kilómetros. Verte conseguir algo por lo que has trabajado tanto me hizo muchísima ilusión. Y aunque sé que todavía te esperan mil retos, espero que nunca olvides todo lo que eres capaz de conseguir. Yo seguiré aquí, aplaudiendo en primera fila.", date: "2024-06-03",
@@ -31,7 +31,7 @@ window.MEMORIES = [
   },
   {
     chapter: "year2025", title: "2 de marzo de 2025 · Harry Potter", description: "Una visita al mundo mágico que terminó como tenía que terminar: con un duelo de espadas y una derrota bastante digna… por tu parte. No sé si aquello contaba como magia, teatro o una actuación digna de un Óscar, pero tu muerte dramática en el suelo sigue siendo uno de mis momentos favoritos.", date: "2025-03-02",
-    type: "video", src: "media/videos/IMG_2937.MOV", star: { x: 51, y: 42 }
+    type: "video", src: "media/videos/IMG_2937.MOV", poster: "media/posters/IMG_2937.jpg", star: { x: 51, y: 42 }
   },
   {
     chapter: "year2025", title: "15 de abril de 2025 · Nuestro primer golf juntos", description: "La primera vez que me llevaste a descubrir uno de tus mundos. Yo todavía estaba intentando entender qué palo servía para qué y tú, probablemente, pensando que aquello tenía futuro. Lo que empezó como probar algo nuevo acabó convirtiéndose en otra de esas cosas que ahora también compartimos.", date: "2025-04-15",
@@ -39,11 +39,11 @@ window.MEMORIES = [
   },
   {
     chapter: "year2025", title: "3 de julio de 2025 · Compartiendo tu pasión", description: "Me gusta descubrir las cosas que te hacen feliz, pero todavía más cuando puedo formar parte de ellas. Aquel día me recordó que no hace falta que todas nuestras aficiones sean iguales: a veces basta con tener ganas de acompañarnos, aprender y disfrutar juntos.", date: "2025-07-03",
-    type: "video", src: "media/videos/IMG_4441.MOV", star: { x: 82, y: 34 }
+    type: "video", src: "media/videos/IMG_4441.MOV", poster: "media/posters/IMG_4441.jpg", star: { x: 82, y: 34 }
   },
   {
     chapter: "year2025", title: "6 de julio de 2025 · Suiza y nuestras pequeñas decisiones", description: "Suiza parecía el escenario perfecto: paisajes de postal, vídeos para el recuerdo y nosotros haciendo nuestras cosas. Lo que no aparecía en el folleto turístico eran las dos multas que nos esperaban un par de meses después. Una experiencia preciosa, sí… aunque el recuerdo vino con un pequeño suplemento económico.", date: "2025-07-06",
-    type: "video", src: "media/videos/21962cd8b61b47368fa806ba66737a3d.MOV", star: { x: 58, y: 72 }
+    type: "video", src: "media/videos/21962cd8b61b47368fa806ba66737a3d.MOV", poster: "media/posters/21962cd8b61b47368fa806ba66737a3d.jpg", star: { x: 58, y: 72 }
   },
   {
     chapter: "year2026", title: "21 de febrero de 2026 · Spartan y Miskolc", description: "Otro viaje, otro montón de cosas que no habíamos probado y otra prueba de que juntos no nos aburrimos precisamente. Budapest y Miskolc nos dejaron barro, paisajes y una Spartan que demostraba que la locura y el equipo iban bastante bien juntos.", date: "2026-02-21",
@@ -55,7 +55,7 @@ window.MEMORIES = [
   },
   {
     chapter: "year2026", title: "28 de febrero de 2026 · Mister Snow", description: "La coreografía parecía sencilla hasta que tocó repetirla… y repetirla… y repetirla. Yo ya tenía el vídeo en mi cabeza y tú todavía estabas intentando que saliera bien. Pero oye, lo importante es que lo conseguimos. Bueno, más o menos. La próxima vez igual necesitamos un poco menos de ensayo.", date: "2026-02-28",
-    type: "video", src: "media/videos/v24044gl0000d6hbb3vog65s8eil5k0g.MP4"
+    type: "video", src: "media/videos/v24044gl0000d6hbb3vog65s8eil5k0g.MP4", poster: "media/posters/v24044gl0000d6hbb3vog65s8eil5k0g.jpg"
   },
   {
     chapter: "year2026", title: "14 de abril de 2026 · Golf bajo la lluvia", description: "Aquel día jugaste tú y yo fui a acompañarte bajo la lluvia. Parece que ni el tiempo consigue quitarnos las ganas de estar allí, animándote desde fuera mientras sumas golpes y momentos al marcador. No sé si mejoramos siempre el swing, pero en compartir planes y disfrutar de ellos juntos tenemos bastante buena puntuación.", date: "2026-04-14",

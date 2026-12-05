@@ -20,7 +20,9 @@ let lightboxItems = [];
 let lightboxIndex = 0;
 let toastTimer;
 let completedChests = 0;
+let answeredChests = 0;
 let activeChest = null;
+let celebrationChestIndex = null;
 let selectedAnswer = null;
 let chestFailures = 0;
 
@@ -71,16 +73,25 @@ function createMemoryCard(memory, index, chapter) {
   if (chapter === "year2023") card.classList.add("memory-card--polaroid");
   if (chapter === "collage") card.classList.add("memory-card--scattered");
   card.dataset.memoryId = String(MEMORIES.indexOf(memory));
-  const details = `<div class="memory-card__caption"><h3>${escapeHTML(memory.title || "Un recuerdo")}</h3>${memory.date ? `<time datetime="${escapeHTML(memory.date)}">${escapeHTML(safeDate(memory.date))}</time>` : ""}${memory.description ? `<p>${escapeHTML(memory.description)}</p>` : ""}${memory.note ? `<p class="memory-card__note">${escapeHTML(memory.note)}</p>` : ""}</div>`;
+  const compactCaption = ["year2023", "year2024", "year2025", "year2026"].includes(chapter);
+  const details = `<div class="memory-card__caption${compactCaption ? " memory-card__caption--compact" : ""}"><h3>${escapeHTML(memory.title || "Un recuerdo")}</h3>${memory.date ? `<time datetime="${escapeHTML(memory.date)}">${escapeHTML(safeDate(memory.date))}</time>` : ""}${memory.description ? `<p>${escapeHTML(memory.description)}</p>` : ""}${memory.note ? `<p class="memory-card__note">${escapeHTML(memory.note)}</p>` : ""}</div>`;
 
   if (type === "video") {
     const video = document.createElement("video");
     video.className = "memory-card__video";
     video.src = memory.src;
+    if (memory.poster) video.poster = memory.poster;
     video.controls = true;
     video.preload = "none";
     video.playsInline = true;
     video.setAttribute("aria-label", memory.title || "Vídeo de un recuerdo");
+    if (memory.poster) {
+      const poster = new Image();
+      poster.addEventListener("load", () => {
+        video.style.aspectRatio = `${poster.naturalWidth} / ${poster.naturalHeight}`;
+      }, { once: true });
+      poster.src = memory.poster;
+    }
     video.addEventListener("error", () => {
       video.replaceWith(createPlaceholderNode("Vídeo no disponible"));
     }, { once: true });
@@ -153,6 +164,105 @@ function renderStars() {
     });
     return star;
   }));
+}
+
+function setupSkySphere() {
+  const sky = $("#memory-sky");
+  const starElements = $$(".sky-star", sky);
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const stars = starElements.map((element, index) => {
+    const y = 1 - (2 * (index + 0.5)) / starElements.length;
+    const radius = Math.sqrt(1 - y * y);
+    const longitude = index * goldenAngle;
+    return {
+      element,
+      x: Math.cos(longitude) * radius,
+      y,
+      z: Math.sin(longitude) * radius,
+    };
+  });
+  let rotationX = 0;
+  let rotationY = 0;
+  let activePointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startRotationX = 0;
+  let startRotationY = 0;
+  let previousFrameTime = 0;
+  let animationFrame = 0;
+  let sphereIsVisible = false;
+
+  const renderStars = () => {
+    const cosY = Math.cos(rotationY);
+    const sinY = Math.sin(rotationY);
+    const cosX = Math.cos(rotationX);
+    const sinX = Math.sin(rotationX);
+
+    stars.forEach(({ element, x, y, z }) => {
+      const rotatedX = x * cosY + z * sinY;
+      const rotatedZ = -x * sinY + z * cosY;
+      const projectedY = y * cosX - rotatedZ * sinX;
+      const depth = y * sinX + rotatedZ * cosX;
+      element.style.left = `${50 + rotatedX * 39}%`;
+      element.style.top = `${50 - projectedY * 39}%`;
+      element.style.opacity = String(0.72 + ((depth + 1) / 2) * 0.28);
+    });
+  };
+
+  const finishRotation = (event) => {
+    if (event.pointerId !== activePointerId) return;
+    document.removeEventListener("pointermove", rotateSphere);
+    document.removeEventListener("pointerup", finishRotation);
+    document.removeEventListener("pointercancel", finishRotation);
+    sky.classList.remove("is-rotating");
+    activePointerId = null;
+  };
+
+  const rotateSphere = (event) => {
+    if (event.pointerId !== activePointerId) return;
+    rotationY = startRotationY + (event.clientX - startX) * 0.008;
+    rotationX = Math.max(-0.75, Math.min(0.75, startRotationX + (event.clientY - startY) * 0.008));
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 4) {
+      sky.classList.add("is-rotating");
+    }
+    renderStars();
+  };
+
+  const animateSphere = (time) => {
+    if (!sphereIsVisible) return;
+    const elapsed = previousFrameTime ? Math.min(time - previousFrameTime, 50) : 0;
+    previousFrameTime = time;
+    if (activePointerId === null && !reducedMotion.matches) {
+      rotationY = (rotationY + elapsed * 0.000035) % (Math.PI * 2);
+    }
+    if (activePointerId === null) renderStars();
+    animationFrame = window.requestAnimationFrame(animateSphere);
+  };
+
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    sphereIsVisible = entry.isIntersecting;
+    if (sphereIsVisible && !animationFrame) {
+      animationFrame = window.requestAnimationFrame(animateSphere);
+    } else if (!sphereIsVisible && animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      previousFrameTime = 0;
+    }
+  }, { threshold: 0.1 });
+  visibilityObserver.observe(sky);
+
+  sky.setAttribute("aria-label", "Esfera de recuerdos: gira automáticamente. Arrastra para cambiar la orientación y selecciona una estrella para abrir una foto.");
+  sky.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || event.target.closest(".sky-star") || activePointerId !== null) return;
+    activePointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
+    startRotationX = rotationX;
+    startRotationY = rotationY;
+    document.addEventListener("pointermove", rotateSphere);
+    document.addEventListener("pointerup", finishRotation);
+    document.addEventListener("pointercancel", finishRotation);
+  });
 }
 
 function renderDreams() {
@@ -269,8 +379,19 @@ function setupCollageReveal() {
   if (collageRevealStarted) return;
   collageRevealStarted = true;
   const collage = $("#pre-chest-memories .editorial-collage");
-  const cards = [...collage.children];
+  const cards = [...collage.children].filter((card) => card.classList.contains("memory-card--image"));
+  for (let index = cards.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]];
+  }
+  cards.forEach((card) => {
+    const image = $("img", card);
+    if (image) image.loading = "eager";
+  });
+  collage.replaceChildren();
   let index = 0;
+  let layer = 0;
+  const positions = [];
 
   const revealNext = () => {
     const card = cards[index];
@@ -279,15 +400,47 @@ function setupCollageReveal() {
     if (!image) {
       card.remove();
       index += 1;
-      revealNext();
+      if (index < cards.length) window.setTimeout(revealNext, 500);
       return;
     }
 
     const revealLoadedImage = (loaded) => {
-      if (loaded) card.classList.add("is-visible");
-      else card.remove();
+      if (loaded) {
+        const size = Math.random();
+        card.style.setProperty("--collage-rotation", `${(Math.random() * 18 - 9).toFixed(1)}deg`);
+        card.style.setProperty("--collage-size", `${(24 + size * 10).toFixed(1)}%`);
+        card.style.setProperty("--collage-mobile-size", `${(38 + Math.random() * 10).toFixed(1)}%`);
+        card.style.setProperty("--collage-layer", String(++layer));
+        collage.append(card);
+        const collageWidth = collage.clientWidth;
+        const collageHeight = collage.clientHeight;
+        const margin = Math.min(12, collageWidth * 0.04);
+        const angle = Number.parseFloat(card.style.getPropertyValue("--collage-rotation")) * Math.PI / 180;
+        const rotatedWidth = (card.offsetWidth * Math.abs(Math.cos(angle))) + (card.offsetHeight * Math.abs(Math.sin(angle)));
+        const rotatedHeight = (card.offsetHeight * Math.abs(Math.cos(angle))) + (card.offsetWidth * Math.abs(Math.sin(angle)));
+        const minX = rotatedWidth / 2 + margin;
+        const maxX = Math.max(minX, collageWidth - rotatedWidth / 2 - margin);
+        const minY = rotatedHeight / 2 + margin;
+        const maxY = Math.max(minY, collageHeight - rotatedHeight / 2 - margin);
+        let x = minX;
+        let y = minY;
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          x = minX + Math.random() * (maxX - minX);
+          y = minY + Math.random() * (maxY - minY);
+          const awayFromRecent = positions.slice(-4).every((position) => (
+            Math.hypot((x - position.x) / collageWidth, (y - position.y) / collageHeight) > 0.22
+          ));
+          if (awayFromRecent) break;
+        }
+        positions.push({ x, y });
+        card.style.left = `${x}px`;
+        card.style.top = `${y}px`;
+        window.requestAnimationFrame(() => card.classList.add("is-visible"));
+      } else {
+        card.remove();
+      }
       index += 1;
-      if (index < cards.length) window.setTimeout(revealNext, 2000);
+      if (index < cards.length) window.setTimeout(revealNext, 500);
     };
 
     if (image.complete) {
@@ -297,7 +450,6 @@ function setupCollageReveal() {
 
     image.addEventListener("load", () => revealLoadedImage(image.naturalWidth > 0), { once: true });
     image.addEventListener("error", () => revealLoadedImage(false), { once: true });
-    image.loading = "eager";
   };
 
   const observer = new IntersectionObserver((entries) => {
@@ -346,7 +498,7 @@ function moveLightbox(direction) {
 }
 
 function openChestModal(index) {
-  if (index > completedChests) return;
+  if (index !== completedChests || index < answeredChests) return;
   activeChest = index;
   selectedAnswer = null;
   chestFailures = 0;
@@ -386,25 +538,19 @@ function checkChestAnswer() {
   const chest = CHESTS[activeChest];
   if (selectedAnswer === chest.correct) {
     const completedIndex = activeChest;
+    if (completedIndex !== completedChests || completedIndex !== answeredChests) return;
     closeChestModal();
+    answeredChests += 1;
+    const chestButton = $(`.treasure-chest[data-chest='${completedIndex}']`);
+    chestButton.classList.add("is-unlocked");
+    chestButton.disabled = false;
+    chestButton.setAttribute("aria-label", `Cofre ${completedIndex + 1} desbloqueado; pulsa para abrir`);
+    updateChestsProgress();
     if (completedIndex === 0) {
-      $("#chest-success").textContent = "";
-      $("#chest-success").hidden = true;
-      const firstChest = $(".treasure-chest[data-chest='0']");
-      firstChest.classList.remove("is-unlocked");
-      firstChest.classList.add("is-open");
-      firstChest.disabled = true;
-      firstChest.setAttribute("aria-label", "Cofre 1 abierto");
-      $("#chest-letter-body").textContent = CONFIG.texts.birthdayLetter;
-      $("#chest-letter-reveal").hidden = false;
-      $("#chest-letter-reveal").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
-      $("#letter-continue").focus({ preventScroll: true });
+      openUnlockedChest(completedIndex);
       return;
     }
-    $("#chest-success").innerHTML = `<span>Abre la caja y...</span><strong>¡FELICIDADES, PUEDES ABRIR TU REGALO!</strong>`;
-    $("#chest-success").hidden = false;
-    completeChest(completedIndex);
-    $("#chest-success").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+    showChestCelebration(completedIndex);
   } else {
     chestFailures += 1;
     $("#answer-message").textContent = chestFailures === 1
@@ -413,8 +559,102 @@ function checkChestAnswer() {
   }
 }
 
+function updateChestsProgress() {
+  $("#chests-progress-label").textContent = `${answeredChests}/${CHESTS.length} REGALOS DESBLOQUEADOS`;
+  $("#chests-progress-fill").style.width = `${(answeredChests / CHESTS.length) * 100}%`;
+}
+
+function createChestCelebrationParticles() {
+  const colors = ["#ead4a6", "#c9a56a", "#f3e8d1", "#d98b91", "#a9c7d8", "#cbb4db"];
+  const particles = [];
+
+  for (let index = 0; index < 64; index += 1) {
+    const particle = document.createElement("span");
+    particle.className = "chest-celebration__confetti";
+    particle.style.setProperty("--confetti-x", `${Math.random() * 100}%`);
+    particle.style.setProperty("--confetti-static-y", `${Math.random() * 100}%`);
+    particle.style.setProperty("--confetti-size", `${5 + Math.random() * 7}px`);
+    particle.style.setProperty("--confetti-color", colors[index % colors.length]);
+    particle.style.setProperty("--confetti-delay", `${Math.random() * 1.4}s`);
+    particle.style.setProperty("--confetti-duration", `${2.8 + Math.random() * 2.2}s`);
+    particle.style.setProperty("--confetti-drift", `${Math.round((Math.random() - 0.5) * 220)}px`);
+    particle.style.setProperty("--confetti-spin", `${360 + Math.round(Math.random() * 720)}deg`);
+    particle.style.setProperty("--confetti-rounding", Math.random() > 0.65 ? "50%" : "2px");
+    particles.push(particle);
+  }
+
+  for (let index = 0; index < 18; index += 1) {
+    const sparkle = document.createElement("span");
+    sparkle.className = "chest-celebration__sparkle";
+    sparkle.textContent = "✦";
+    sparkle.style.setProperty("--sparkle-x", `${Math.random() * 100}%`);
+    sparkle.style.setProperty("--sparkle-y", `${8 + Math.random() * 80}%`);
+    sparkle.style.setProperty("--sparkle-size", `${10 + Math.random() * 14}px`);
+    sparkle.style.setProperty("--sparkle-delay", `${Math.random() * 2}s`);
+    particles.push(sparkle);
+  }
+
+  $("#chest-celebration-particles").replaceChildren(...particles);
+}
+
+function showChestCelebration(index) {
+  if (index === 0) return;
+  celebrationChestIndex = index;
+  $("#chests").hidden = true;
+  createChestCelebrationParticles();
+  $("#chest-celebration").hidden = false;
+  $("#return-to-chests").focus({ preventScroll: true });
+}
+
+function returnFromChestCelebration() {
+  if (celebrationChestIndex === null) return;
+  const index = celebrationChestIndex;
+  $("#chest-celebration").hidden = true;
+  $("#chests").hidden = false;
+  $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  $(`.treasure-chest[data-chest='${index}']`).focus({ preventScroll: true });
+  celebrationChestIndex = null;
+}
+
+function openUnlockedChest(index) {
+  if (index !== completedChests || index >= answeredChests) return;
+  const chestButton = $(`.treasure-chest[data-chest='${index}']`);
+  chestButton.classList.remove("is-unlocked");
+  chestButton.classList.add("is-open");
+  chestButton.disabled = true;
+  chestButton.setAttribute("aria-label", `Cofre ${index + 1} abierto`);
+
+  if (index === 0) {
+    $("#chest-letter-body").textContent = CONFIG.texts.birthdayLetter;
+    $("#chest-letter-reveal").hidden = false;
+    completeChestAfterOpening(index);
+    $("#chest-letter-reveal").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+    $("#letter-continue").focus({ preventScroll: true });
+    return;
+  }
+
+  completeChestAfterOpening(index);
+}
+
+function completeChestAfterOpening(index) {
+  if (reducedMotion.matches) {
+    completeChest(index);
+    return;
+  }
+
+  const lid = $(`.treasure-chest[data-chest='${index}'] .treasure-chest__lid`);
+  let timeoutId;
+  const finishOpening = () => {
+    window.clearTimeout(timeoutId);
+    lid.removeEventListener("transitionend", finishOpening);
+    completeChest(index);
+  };
+  lid.addEventListener("transitionend", finishOpening, { once: true });
+  timeoutId = window.setTimeout(finishOpening, 800);
+}
+
 function completeChest(index) {
-  if (index !== completedChests) return;
+  if (index !== completedChests || index >= answeredChests) return;
   completedChests += 1;
   const chestButtons = $$(".treasure-chest");
   chestButtons[index].classList.remove("is-unlocked");
@@ -426,10 +666,9 @@ function completeChest(index) {
     chestButtons[completedChests].classList.add("is-unlocked");
     chestButtons[completedChests].setAttribute("aria-label", `Cofre ${completedChests + 1} cerrado`);
   }
-  $("#chests-progress-label").textContent = `${completedChests}/${CHESTS.length} REGALOS DESBLOQUEADOS`;
-  $("#chests-progress-fill").style.width = `${(completedChests / CHESTS.length) * 100}%`;
+  updateChestsProgress();
   if (completedChests === CHESTS.length) showFinalChestMessage();
-  else $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  else if (index !== 0) $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
 }
 
 function showFinalChestMessage() {
@@ -448,6 +687,7 @@ function showPreChestMemories() {
 }
 
 function showChests() {
+  $("#chest-celebration").hidden = true;
   $("#chapter-controls").hidden = true;
   $("#topbar").hidden = true;
   $("#chapter-nav").hidden = true;
@@ -458,6 +698,7 @@ function showChests() {
 
 function restoreStory() {
   $("#chests").hidden = true;
+  $("#chest-celebration").hidden = true;
   $("#story").hidden = false;
   $("#topbar").hidden = false;
   $("#chapter-nav").hidden = false;
@@ -477,14 +718,18 @@ function returnToMemories() {
 function setupChests() {
   $$(".treasure-chest").forEach((button) => button.addEventListener("click", () => {
     const index = Number(button.dataset.chest);
-    openChestModal(index);
+    if (index !== completedChests) return;
+    if (index < answeredChests) openUnlockedChest(index);
+    else openChestModal(index);
   }));
   $("#check-answer").addEventListener("click", checkChestAnswer);
   $("#chest-modal-close").addEventListener("click", closeChestModal);
+  $("#return-to-chests").addEventListener("click", returnFromChestCelebration);
   $("#chests-back-button").addEventListener("click", returnToStory);
   $("#letter-continue").addEventListener("click", () => {
-    $("#chest-letter-reveal").hidden = true;
-    completeChest(0);
+    const nextChest = $(".treasure-chest[data-chest='1']");
+    nextChest.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "center" });
+    nextChest.focus({ preventScroll: true });
   });
   $("#chests").addEventListener("click", (event) => {
     if (event.target.closest("#return-to-memories")) returnToMemories();
@@ -526,6 +771,7 @@ function setupControls() {
 function init() {
   renderMemories();
   renderDreams();
+  setupSkySphere();
   setupControls();
   setupChests();
 }

@@ -50,13 +50,13 @@
   <main id="story" hidden>
     <section class="chapter chapter--opening" id="chapter-1" data-chapter="1" aria-labelledby="chapter-1-title">
       <div class="chapter__inner opening-layout">
-        <div class="opening-copy">
+        <div class="opening-copy chapter-heading">
           <p class="eyebrow reveal">2023 <span>·</span> CUANDO EMPEZÓ TODO</p>
           <h2 id="chapter-1-title" class="chapter-title reveal">Todo empezó<br><em>aquí.</em></h2>
           <p class="chapter-intro reveal">Galicia, vértigos y risas por la calle. Los primeros recuerdos fueron entrenando esa costumbre nuestra de lanzarnos a vivir las cosas juntos.</p>
           <span class="handwritten reveal">El principio de nuestra historia <span aria-hidden="true">↘</span></span>
         </div>
-        <div class="polaroid-pair memory-grid" data-memory-chapter="year2023" aria-live="polite"></div>
+        <div class="polaroid-pair chapter-gallery memory-grid" data-memory-chapter="year2023" aria-live="polite"></div>
         <span class="chapter-index" aria-hidden="true">01</span>
       </div>
       <a class="scroll-cue" href="#chapter-2"><span>Seguir la historia</span><i aria-hidden="true">↓</i></a>
@@ -64,35 +64,35 @@
 
     <section class="chapter chapter--adventures" id="chapter-2" data-chapter="2" aria-labelledby="chapter-2-title">
       <div class="chapter__inner">
-        <div class="section-heading reveal">
+        <div class="section-heading chapter-heading reveal">
           <p class="eyebrow">2024 <span>·</span> VERTE CUMPLIR TUS SUEÑOS</p>
           <h2 id="chapter-2-title" class="chapter-title">Orgullo, esfuerzo<br><em>y celebración.</em></h2>
           <p class="chapter-intro">Este año fue verte cerrar una etapa muy importante y demostrar, una vez más, todo lo que sabes conseguir.</p>
         </div>
-        <div class="adventure-grid memory-grid" data-memory-chapter="year2024"></div>
+        <div class="adventure-grid chapter-gallery memory-grid" data-memory-chapter="year2024"></div>
       </div>
     </section>
 
     <section class="chapter chapter--playful" id="chapter-3" data-chapter="3" aria-labelledby="chapter-3-title">
       <div class="chapter__inner">
-        <div class="section-heading reveal">
+        <div class="section-heading chapter-heading reveal">
           <p class="eyebrow">2025 <span>·</span> VIAJES, RETOS Y NUEVAS AFICIONES</p>
           <h2 id="chapter-3-title" class="chapter-title">Magia, golf<br><em>y Suiza.</em></h2>
           <p class="chapter-intro">El año en que compartimos nuevos mundos, probamos cosas nuevas y descubrimos que hasta las malas decisiones pueden dejar buenos vídeos.</p>
         </div>
-        <div class="playful-grid memory-grid" data-memory-chapter="year2025"></div>
+        <div class="playful-grid chapter-gallery memory-grid" data-memory-chapter="year2025"></div>
       </div>
     </section>
 
     <section class="chapter chapter--heart" id="chapter-4" data-chapter="4" aria-labelledby="chapter-4-title">
       <div class="chapter__inner heart-layout">
-        <div class="heart-copy">
+        <div class="heart-copy chapter-heading">
           <p class="eyebrow reveal">2026 <span>·</span> UN AÑO LLENO DE AVENTURAS</p>
           <h2 id="chapter-4-title" class="chapter-title reveal">Más alto, más lejos<br><em>y con más barro.</em></h2>
-          <p class="chapter-intro reveal">Budapest, lluvia, montaña y Tenerife. El año en que nuestras locuras fueron cogiendo bastante mala costumbre.</p>
+          <p class="chapter-intro reveal">Budapest, lluvia, montaña y Tenerife: seis aventuras para tenerlas todas a la vista.</p>
           <blockquote class="love-note reveal">“Contigo, hasta lo cotidiano<br>se vuelve extraordinario.”</blockquote>
         </div>
-        <div class="heart-gallery memory-grid" data-memory-chapter="year2026"></div>
+        <div class="heart-gallery chapter-gallery memory-grid" data-memory-chapter="year2026"></div>
       </div>
     </section>
 
@@ -101,14 +101,14 @@
         <div class="section-heading section-heading--center reveal">
           <p class="eyebrow">CAPÍTULO 05 <span>·</span> NUESTRO CIELO</p>
           <h2 id="chapter-5-title" class="chapter-title">Nuestro pequeño<br><em>universo.</em></h2>
-          <p class="chapter-intro">Cada estrella guarda un instante. Toca una y vuelve a él.</p>
+          <p class="chapter-intro">Una esfera de recuerdos que gira sin perder ninguna estrella. Arrastra para cambiar su orientación.</p>
         </div>
-        <div class="sky" id="memory-sky" aria-label="Cielo interactivo de recuerdos">
+        <div class="sky" id="memory-sky" aria-label="Cielo de recuerdos: arrastra el fondo para moverlo y selecciona una estrella para abrir una foto.">
           <div class="sky__glow" aria-hidden="true"></div>
           <div class="sky__stars" id="sky-stars"></div>
           <span class="sky__constellation" aria-hidden="true"></span>
         </div>
-        <p class="sky-hint">ELIGE UNA ESTRELLA <span aria-hidden="true">✦</span></p>
+        <p class="sky-hint">ARRASTRA PARA GIRAR · ELIGE UNA ESTRELLA <span aria-hidden="true">✦</span></p>
       </div>
     </section>
 
@@ -173,7 +173,6 @@
         <span class="treasure-chest__number">04</span><span class="treasure-chest__lid"></span><span class="treasure-chest__body"></span><span class="treasure-chest__lock" aria-hidden="true"></span>
       </button>
     </div>
-    <p class="chest-success" id="chest-success" role="status" aria-live="polite" hidden></p>
     <div class="chest-letter-reveal" id="chest-letter-reveal" hidden>
       <article class="letter-card">
         <p class="eyebrow">DE SANDRA, PARA FELIPE</p>
@@ -182,6 +181,14 @@
         <p class="letter-card__signoff">Con todo mi amor,<br><em>Sandra</em></p>
       </article>
       <button class="button button--gold" id="letter-continue" type="button"><span>Continuar con los cofres</span><span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <section class="chest-celebration" id="chest-celebration" role="dialog" aria-modal="true" aria-labelledby="chest-celebration-title" hidden>
+    <div class="chest-celebration__particles" id="chest-celebration-particles" aria-hidden="true"></div>
+    <div class="chest-celebration__content">
+      <h1 class="chest-celebration__title" id="chest-celebration-title">¡FELICIDADES, PUEDES ABRIR TU REGALO!</h1>
+      <button class="button button--gold chest-celebration__return" id="return-to-chests" type="button">VOLVER A LOS COFRES PARA ABRIR MÁS REGALOS</button>
     </div>
   </section>
 
