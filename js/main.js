@@ -550,7 +550,7 @@ function checkChestAnswer() {
       openUnlockedChest(completedIndex);
       return;
     }
-    showChestCelebration(completedIndex);
+    openUnlockedChest(completedIndex, () => showChestCelebration(completedIndex));
   } else {
     chestFailures += 1;
     $("#answer-message").textContent = chestFailures === 1
@@ -608,16 +608,22 @@ function showChestCelebration(index) {
 
 function returnFromChestCelebration() {
   if (celebrationChestIndex === null) return;
-  const index = celebrationChestIndex;
   $("#chest-celebration").hidden = true;
   $("#chests").hidden = false;
   $("#chests").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
-  $(`.treasure-chest[data-chest='${index}']`).focus({ preventScroll: true });
+  const nextChest = $(`.treasure-chest[data-chest='${completedChests}']`);
+  (nextChest || $("#return-to-memories")).focus({ preventScroll: true });
   celebrationChestIndex = null;
 }
 
-function openUnlockedChest(index) {
+function hideChestLetter() {
+  $("#chest-letter-reveal").hidden = true;
+  $("#chest-letter-body").textContent = "";
+}
+
+function openUnlockedChest(index, onComplete) {
   if (index !== completedChests || index >= answeredChests) return;
+  if (index !== 0) hideChestLetter();
   const chestButton = $(`.treasure-chest[data-chest='${index}']`);
   chestButton.classList.remove("is-unlocked");
   chestButton.classList.add("is-open");
@@ -627,30 +633,34 @@ function openUnlockedChest(index) {
   if (index === 0) {
     $("#chest-letter-body").textContent = CONFIG.texts.birthdayLetter;
     $("#chest-letter-reveal").hidden = false;
-    completeChestAfterOpening(index);
+    completeChestAfterOpening(index, onComplete);
     $("#chest-letter-reveal").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
     $("#letter-continue").focus({ preventScroll: true });
     return;
   }
 
-  completeChestAfterOpening(index);
+  completeChestAfterOpening(index, onComplete);
 }
 
-function completeChestAfterOpening(index) {
-  if (reducedMotion.matches) {
+function completeChestAfterOpening(index, onComplete) {
+  const finishOpening = () => {
     completeChest(index);
+    onComplete?.();
+  };
+  if (reducedMotion.matches) {
+    finishOpening();
     return;
   }
 
   const lid = $(`.treasure-chest[data-chest='${index}'] .treasure-chest__lid`);
   let timeoutId;
-  const finishOpening = () => {
+  const finishOpeningAfterTransition = () => {
     window.clearTimeout(timeoutId);
-    lid.removeEventListener("transitionend", finishOpening);
-    completeChest(index);
+    lid.removeEventListener("transitionend", finishOpeningAfterTransition);
+    finishOpening();
   };
-  lid.addEventListener("transitionend", finishOpening, { once: true });
-  timeoutId = window.setTimeout(finishOpening, 800);
+  lid.addEventListener("transitionend", finishOpeningAfterTransition, { once: true });
+  timeoutId = window.setTimeout(finishOpeningAfterTransition, 800);
 }
 
 function completeChest(index) {
@@ -687,6 +697,7 @@ function showPreChestMemories() {
 }
 
 function showChests() {
+  hideChestLetter();
   $("#chest-celebration").hidden = true;
   $("#chapter-controls").hidden = true;
   $("#topbar").hidden = true;
@@ -697,6 +708,7 @@ function showChests() {
 }
 
 function restoreStory() {
+  hideChestLetter();
   $("#chests").hidden = true;
   $("#chest-celebration").hidden = true;
   $("#story").hidden = false;
@@ -719,6 +731,7 @@ function setupChests() {
   $$(".treasure-chest").forEach((button) => button.addEventListener("click", () => {
     const index = Number(button.dataset.chest);
     if (index !== completedChests) return;
+    if (index !== 0) hideChestLetter();
     if (index < answeredChests) openUnlockedChest(index);
     else openChestModal(index);
   }));
@@ -727,6 +740,7 @@ function setupChests() {
   $("#return-to-chests").addEventListener("click", returnFromChestCelebration);
   $("#chests-back-button").addEventListener("click", returnToStory);
   $("#letter-continue").addEventListener("click", () => {
+    hideChestLetter();
     const nextChest = $(".treasure-chest[data-chest='1']");
     nextChest.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "center" });
     nextChest.focus({ preventScroll: true });
