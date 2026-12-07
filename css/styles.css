@@ -199,6 +199,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .dream-card__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "face";
   width: 100%;
   height: auto;
