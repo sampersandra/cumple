@@ -14,8 +14,8 @@ window.CONFIG = {
 
 window.MEMORIES = [
   {
-    chapter: "year2023", title: "3 de febrero de 2023 · Xanxenso", description: "Quién nos iba a decir que aquel 3 de febrero acabaría convirtiéndose en una fecha tan nuestra. En Xanxenso empezó algo que, sin saberlo todavía, nos iba a llevar muchísimo más lejos de lo que imaginábamos. Y aquí seguimos, sumando historias.", date: "2023-02-03",
-    type: "image", src: "media/photos/IMG_1199.jpeg", location: "Xanxenso, Galicia", star: { x: 18, y: 27 }
+    chapter: "year2023", title: "3 de febrero de 2023 · Sanxenxo", description: "Quién nos iba a decir que aquel 3 de febrero acabaría convirtiéndose en una fecha tan nuestra. En Sanxenxo empezó algo que, sin saberlo todavía, nos iba a llevar muchísimo más lejos de lo que imaginábamos. Y aquí seguimos, sumando historias.", date: "2023-02-03",
+    type: "image", src: "media/photos/IMG_1199.jpeg", location: "Sanxenxo, Galicia", star: { x: 18, y: 27 }
   },
   {
     chapter: "year2023", title: "15 de abril de 2023 · Aventura en las alturas", description: "Hay quien ve unas vistas espectaculares y hay quien está calculando cómo bajar de allí cuanto antes. Tú y tus vértigos, yo intentando convencerte de que todo estaba controlado… Menos mal que nos hemos acostumbrado a hacer equipo incluso cuando el suelo parece estar demasiado lejos.", date: "2023-04-15",
