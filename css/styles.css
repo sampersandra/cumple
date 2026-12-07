@@ -399,7 +399,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .dream-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-items: stretch; gap: .7rem; margin-inline: -1.25rem; }
   .dream-card { display: grid; min-height: 150px; padding: 1.2rem; align-content: center; justify-items: center; text-align: center; }
   .dream-card h3 { margin-top: .8rem; font-size: 1.2rem; }
-  .dream-card--flip { display: block; }
+  .dream-card--flip { display: block; padding: 0; }
   .dream-card__flipper, .dream-card__inner { height: 100%; }
   .dream-card__flipper { text-align: center; }
   .dream-card__face { min-height: 100%; height: 100%; align-items: center; text-align: center; }
