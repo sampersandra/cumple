@@ -396,7 +396,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .sky { width: min(100%, 240px); }
   .sky-star { width: 2.4rem; height: 2.4rem; }
   .sky-hint { margin-top: .55rem; font-size: .43rem; letter-spacing: .08em; white-space: nowrap; }
-  .dream-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-items: stretch; gap: .7rem; }
+  .dream-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-items: stretch; gap: .7rem; margin-inline: -1.25rem; }
   .dream-card { display: grid; min-height: 150px; padding: 1.2rem; align-content: center; justify-items: center; text-align: center; }
   .dream-card h3 { margin-top: .8rem; font-size: 1.2rem; }
   .dream-card--flip { display: block; }
